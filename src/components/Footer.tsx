@@ -8,7 +8,7 @@ export function Footer() {
             <span className="font-semibold">LendAfrica</span>
           </div>
           <p className="text-muted-foreground">
-            Fast, transparent loans for Nigeria and Kenya. Apply in minutes, get a decision the same day.
+            Loan applications for Nigeria and Kenya. Applying is free; all requests require lender review.
           </p>
         </div>
         <div>

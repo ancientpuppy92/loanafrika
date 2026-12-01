@@ -9,7 +9,11 @@ export const Route = createFileRoute("/loans")({
   head: () => ({
     meta: [
       { title: "Loan Products — LendAfrica" },
-      { name: "description", content: "Quick, personal and business loans tailored for Nigeria and Kenya." },
+      { name: "description", content: "Compare quick, personal and business loans for Nigeria and Kenya. Applying is free and lender approval is required." },
+      { property: "og:title", content: "Loan Products — LendAfrica" },
+      { property: "og:description", content: "Compare quick, personal and business loans for Nigeria and Kenya. Applying is free and lender approval is required." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: LoansPage,
@@ -23,8 +27,7 @@ function LoansPage() {
       <main className="flex-1 mx-auto max-w-6xl px-4 py-14 w-full">
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Loans in {config.name} {config.flag}</h1>
         <p className="text-muted-foreground mt-2 max-w-2xl">
-          All loans require a small application fee that is collected securely at submission.
-          Approved disbursements happen the same day.
+          There is no application fee. Every request is reviewed by the lender before any decision or disbursement.
         </p>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -36,7 +39,7 @@ function LoansPage() {
                 <Row k="Amount range" v={`${formatMoney(p.minAmount, config.code)} – ${formatMoney(p.maxAmount, config.code)}`} />
                 <Row k="Tenure" v={`${p.tenureMonths[0]} – ${p.tenureMonths[p.tenureMonths.length - 1]} months`} />
                 <Row k="Interest" v={p.interestRate} />
-                <Row k="Application fee" v={`from ${formatMoney(p.applicationFee, config.code)} (1% of amount)`} highlight />
+                <Row k="Application fee" v="None" highlight />
               </dl>
               <Button asChild className="mt-6 w-full">
                 <Link to="/apply/$loanType" params={{ loanType: p.slug }}>Apply now</Link>

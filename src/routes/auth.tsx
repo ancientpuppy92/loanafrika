@@ -16,7 +16,14 @@ const searchSchema = z.object({ redirect: z.string().optional() });
 
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
-  head: () => ({ meta: [{ title: "Sign in — LendAfrica" }] }),
+  head: () => ({ meta: [
+    { title: "Sign in or create an account — LendAfrica" },
+    { name: "description", content: "Access your LendAfrica account to submit and track a loan application." },
+    { property: "og:title", content: "Account access — LendAfrica" },
+    { property: "og:description", content: "Sign in or create an account to submit and track a loan application." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AuthPage,
 });
 

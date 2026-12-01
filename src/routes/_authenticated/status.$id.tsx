@@ -7,10 +7,17 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getApplication } from "@/lib/loans.functions";
 import { formatMoney, type CountryCode } from "@/lib/loans";
-import { ArrowLeft, CheckCircle2, Clock, XCircle, CreditCard, FileText } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, XCircle, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/status/$id")({
-  head: () => ({ meta: [{ title: "Application status — LendAfrica" }] }),
+  head: () => ({ meta: [
+    { title: "Loan application status — LendAfrica" },
+    { name: "description", content: "Follow the lender review and disbursement progress of your loan application." },
+    { property: "og:title", content: "Loan application status — LendAfrica" },
+    { property: "og:description", content: "Follow the lender review and disbursement progress of your loan application." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: StatusPage,
 });
 
@@ -58,9 +65,6 @@ function StatusPage() {
                   </p>
                 </div>
                 <div className="flex gap-2 flex-wrap">
-                  <Badge variant={app.payment_status === "paid" ? "default" : app.payment_status === "failed" ? "destructive" : "secondary"}>
-                    <CreditCard className="mr-1 h-3 w-3" /> Fee {app.payment_status}
-                  </Badge>
                   <Badge variant={rejected ? "destructive" : "outline"}>
                     Status: {String(app.status).replace("_", " ")}
                   </Badge>
@@ -96,7 +100,6 @@ function StatusPage() {
               </div>
 
               <div className="mt-8 grid gap-4 sm:grid-cols-2 text-sm">
-                <Info label="Application fee" value={formatMoney(Number(app.application_fee), app.country as CountryCode)} />
                 <Info label="Currency" value={app.currency} />
                 <Info label="Employment" value={app.employment_status || "—"} />
                 <Info label="Monthly income" value={app.monthly_income ? formatMoney(Number(app.monthly_income), app.country as CountryCode) : "—"} />
@@ -106,14 +109,12 @@ function StatusPage() {
               </div>
             </div>
 
-            {app.payment_status !== "paid" && (
-              <div className="mt-4 rounded-lg border bg-muted/40 p-4 flex items-start gap-3">
-                <FileText className="h-5 w-5 text-primary mt-0.5" />
-                <p className="text-sm text-muted-foreground">
-                  Your application fee is {app.payment_status}. Reviews begin once payment is confirmed.
-                </p>
-              </div>
-            )}
+            <div className="mt-4 rounded-lg border bg-muted/40 p-4 flex items-start gap-3">
+              <ShieldCheck className="h-5 w-5 text-primary mt-0.5" />
+              <p className="text-sm text-muted-foreground">
+                No application fee is charged. This status reflects lender review; funds are only available after approval and confirmed disbursement.
+              </p>
+            </div>
           </>
         )}
       </main>

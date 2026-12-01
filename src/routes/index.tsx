@@ -11,7 +11,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "LendAfrica — Fast loans for Nigeria & Kenya" },
-      { name: "description", content: "Apply for quick, personal and SME loans in Nigeria and Kenya. Same-day decisions, transparent fees." },
+      { name: "description", content: "Apply for quick, personal and SME loans in Nigeria and Kenya with no application fee. All requests are subject to lender review." },
+      { property: "og:title", content: "LendAfrica — Loans for Nigeria and Kenya" },
+      { property: "og:description", content: "Apply for quick, personal and SME loans in Nigeria and Kenya with no application fee. All requests are subject to lender review." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Home,
@@ -37,7 +41,7 @@ function Home() {
               <p className="mt-5 text-lg text-primary-foreground/80 max-w-md">
                 From {formatMoney(config.products[0].minAmount, config.code)} to{" "}
                 {formatMoney(config.products[config.products.length - 1].maxAmount, config.code)} —
-                apply in minutes, get a decision the same day.
+                apply in minutes; lender decisions follow review.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
@@ -61,7 +65,7 @@ function Home() {
                     {formatMoney(config.products[1].minAmount, config.code)} over 12 months · {config.products[1].interestRate}
                   </p>
                   <div className="mt-6 space-y-2 text-sm">
-                    {["No hidden fees", "Same-day disbursement", "Transparent application fee"].map((t) => (
+                    {["No application fee", "Lender review before approval", "Funds after confirmed disbursement"].map((t) => (
                       <div key={t} className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-accent" /> {t}
                       </div>
@@ -76,7 +80,7 @@ function Home() {
         {/* Features */}
         <section className="mx-auto max-w-6xl px-4 py-16 grid gap-6 md:grid-cols-3">
           {[
-            { Icon: Zap, title: "Decision in minutes", body: "Apply online and hear back the same day. No branch visits." },
+            { Icon: Zap, title: "Apply online", body: "Send your request online and track its lender-review status." },
             { Icon: ShieldCheck, title: "Bank-grade security", body: "Your data is encrypted and never shared. Payments via Korapay." },
             { Icon: Wallet, title: "Disbursed to your bank", body: "Funds sent direct to your bank account or M-Pesa." },
           ].map(({ Icon, title, body }) => (
@@ -107,7 +111,7 @@ function Home() {
                 <div className="mt-4 text-sm space-y-1.5">
                   <div className="flex justify-between"><span className="text-muted-foreground">Amount</span><span className="font-medium">{formatMoney(p.minAmount, config.code)} – {formatMoney(p.maxAmount, config.code)}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Interest</span><span className="font-medium">{p.interestRate}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">App. fee</span><span className="font-medium">from {formatMoney(p.applicationFee, config.code)}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Application fee</span><span className="font-medium">None</span></div>
                 </div>
                 <Button asChild className="w-full mt-5">
                   <Link to="/apply/$loanType" params={{ loanType: p.slug }}>Apply now</Link>

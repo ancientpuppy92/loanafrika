@@ -4,37 +4,22 @@ const REQUIRED_ENV_VARS = [
   {
     name: "VITE_SUPABASE_URL",
     example: "https://your-project.supabase.co",
-    purpose: "Supabase project URL (used by frontend)",
+    purpose: "Lovable Cloud URL used by the app",
   },
   {
     name: "VITE_SUPABASE_PUBLISHABLE_KEY",
     example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    purpose: "Supabase anon/public key (used by frontend)",
+    purpose: "Public key used by the app",
   },
   {
     name: "SUPABASE_URL",
     example: "https://your-project.supabase.co",
-    purpose: "Supabase project URL (used by backend)",
+    purpose: "Lovable Cloud URL used by the backend",
   },
   {
     name: "SUPABASE_PUBLISHABLE_KEY",
     example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    purpose: "Supabase anon/public key (used by backend)",
-  },
-  {
-    name: "KORAPAY_SECRET_KEY",
-    example: "sk_live_... or sk_test_...",
-    purpose: "Korapay API secret for Nigeria payments",
-  },
-  {
-    name: "FLUTTERWAVE_SECRET_KEY",
-    example: "FLWSECK_TEST-... or FLWSECK-...",
-    purpose: "Flutterwave API secret for Kenya & Nigeria payments",
-  },
-  {
-    name: "FLUTTERWAVE_WEBHOOK_HASH",
-    example: "your-flutterwave-webhook-secret",
-    purpose: "Webhook verification hash from Flutterwave dashboard",
+    purpose: "Public key used by the backend",
   },
 ];
 
@@ -49,7 +34,7 @@ export function RenderEnvChecklist({ detectedMissing }: { detectedMissing?: stri
           </h3>
           <p className="mt-1 text-sm text-amber-800 dark:text-amber-300/90">
             Add these variables in your Render dashboard under{" "}
-            <strong>Settings → Environment</strong> so payments work on your custom domain.
+            <strong>Settings → Environment</strong> so sign-in and application tracking work.
           </p>
 
           <ul className="mt-4 space-y-3">
@@ -88,8 +73,7 @@ export function RenderEnvChecklist({ detectedMissing }: { detectedMissing?: stri
 
           <div className="mt-4 rounded-md bg-amber-100 p-3 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
             <strong>Tip:</strong> After saving variables, Render will redeploy automatically.
-            If payments still fail, check the server logs for {" "}
-            <code>[flutterwave-webhook]</code> or <code>[korapay]</code> entries.
+            If sign-in or application tracking fails, check the deployment logs for the reported missing variable.
           </div>
         </div>
       </div>

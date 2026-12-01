@@ -8,8 +8,10 @@ export interface LoanProduct {
   maxAmount: number;
   tenureMonths: number[];
   interestRate: string;
-  applicationFee: number;
 }
+
+export const LOAN_APPLICATION_FEE = 0;
+export const APPLICATION_RECEIPT_SECONDS = 15;
 
 export interface CountryConfig {
   code: CountryCode;
@@ -18,7 +20,7 @@ export interface CountryConfig {
   currency: string;
   currencySymbol: string;
   locale: string;
-  korapayCurrency: "NGN" | "KES";
+  currencyCode: "NGN" | "KES";
   products: LoanProduct[];
 }
 
@@ -30,17 +32,16 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     currency: "NGN",
     currencySymbol: "₦",
     locale: "en-NG",
-    korapayCurrency: "NGN",
+    currencyCode: "NGN",
     products: [
       {
         slug: "quick",
         name: "Quick Cash Loan",
-        tagline: "Same-day disbursement for emergencies",
+        tagline: "A quick option for urgent expenses",
         minAmount: 50_000,
         maxAmount: 500_000,
         tenureMonths: [1, 3, 6],
         interestRate: "4% / month",
-        applicationFee: 2_400,
       },
       {
         slug: "personal",
@@ -50,7 +51,6 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         maxAmount: 2_000_000,
         tenureMonths: [6, 12, 18, 24],
         interestRate: "3% / month",
-        applicationFee: 3_600,
       },
       {
         slug: "business",
@@ -60,7 +60,6 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         maxAmount: 10_000_000,
         tenureMonths: [12, 18, 24, 36],
         interestRate: "2.5% / month",
-        applicationFee: 6_000,
       },
     ],
   },
@@ -71,7 +70,7 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     currency: "KES",
     currencySymbol: "KSh",
     locale: "en-KE",
-    korapayCurrency: "KES",
+    currencyCode: "KES",
     products: [
       {
         slug: "quick",
@@ -81,7 +80,6 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         maxAmount: 50_000,
         tenureMonths: [1, 3, 6],
         interestRate: "4% / month",
-        applicationFee: 199,
       },
       {
         slug: "personal",
@@ -91,7 +89,6 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         maxAmount: 200_000,
         tenureMonths: [6, 12, 18, 24],
         interestRate: "3% / month",
-        applicationFee: 299,
       },
       {
         slug: "business",
@@ -101,7 +98,6 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         maxAmount: 1_000_000,
         tenureMonths: [12, 18, 24, 36],
         interestRate: "2.5% / month",
-        applicationFee: 499,
       },
     ],
   },
@@ -114,11 +110,4 @@ export function formatMoney(amount: number, country: CountryCode) {
 
 export function getProduct(country: CountryCode, slug: string) {
   return COUNTRIES[country].products.find((p) => p.slug === slug);
-}
-
-// Processing fee scales with loan amount.
-// Starting fee is the product's base (KE = 230 KSh, NG = 5,000 NGN) and grows at 1% of the requested amount.
-export function calculateApplicationFee(amount: number, baseFee: number) {
-  const computed = Math.round((amount * 0.01) / 10) * 10; // round to nearest 10
-  return Math.max(baseFee, computed);
 }

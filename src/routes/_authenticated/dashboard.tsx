@@ -10,7 +10,14 @@ import { formatMoney, type CountryCode } from "@/lib/loans";
 import { Plus, FileText } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — LendAfrica" }] }),
+  head: () => ({ meta: [
+    { title: "Your loan applications — LendAfrica" },
+    { name: "description", content: "Review your submitted loan requests and track their lender-review status." },
+    { property: "og:title", content: "Your loan applications — LendAfrica" },
+    { property: "og:description", content: "Review your submitted loan requests and track their lender-review status." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: DashboardPage,
 });
 
@@ -28,7 +35,7 @@ function DashboardPage() {
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Your applications</h1>
-            <p className="text-muted-foreground mt-1">Track status and payment for each loan.</p>
+            <p className="text-muted-foreground mt-1">Track lender review and disbursement status for each loan.</p>
           </div>
           <Button asChild><Link to="/loans"><Plus className="mr-1.5 h-4 w-4" /> New application</Link></Button>
         </div>
@@ -60,9 +67,7 @@ function DashboardPage() {
                 </p>
               </div>
               <div className="flex gap-2 flex-wrap">
-                <Badge variant={a.payment_status === "paid" ? "default" : a.payment_status === "failed" ? "destructive" : "secondary"}>
-                  Fee: {a.payment_status}
-                </Badge>
+                <Badge variant="secondary">No application fee</Badge>
                 <Badge variant="outline">Status: {a.status.replace("_", " ")}</Badge>
               </div>
             </Link>

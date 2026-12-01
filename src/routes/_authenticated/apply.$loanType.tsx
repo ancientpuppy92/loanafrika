@@ -1,7 +1,6 @@
-import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { z } from "zod";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -12,32 +11,29 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { useCountry } from "@/lib/country-context";
-import { useAuth } from "@/lib/auth-context";
-import { getProduct, formatMoney, calculateApplicationFee } from "@/lib/loans";
-import { initiateApplication, verifyPayment } from "@/lib/loans.functions";
+import { APPLICATION_RECEIPT_SECONDS, formatMoney, getProduct } from "@/lib/loans";
+import { initiateApplication } from "@/lib/loans.functions";
 import { toast } from "sonner";
-import { Loader2, ShieldCheck } from "lucide-react";
-
-const searchSchema = z.object({
-  ref: z.string().optional(),
-  app: z.string().optional(),
-});
+import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/apply/$loanType")({
-  validateSearch: searchSchema,
-  head: () => ({ meta: [{ title: "Apply for a loan — LendAfrica" }] }),
+  head: () => ({ meta: [
+    { title: "Loan application — LendAfrica" },
+    { name: "description", content: "Submit a fee-free loan application in Nigeria or Kenya. Every application is subject to lender review." },
+    { property: "og:title", content: "Loan application — LendAfrica" },
+    { property: "og:description", content: "Submit a fee-free loan application in Nigeria or Kenya. Every application is subject to lender review." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ApplyPage,
 });
 
 function ApplyPage() {
   const { loanType } = Route.useParams();
-  const search = useSearch({ from: "/_authenticated/apply/$loanType" });
   const { config, country } = useCountry();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const product = getProduct(country, loanType);
 
-  const verifyFn = useServerFn(verifyPayment);
   const initiateFn = useServerFn(initiateApplication);
 
   const [amount, setAmount] = useState<number>(product?.minAmount ?? 0);
@@ -51,7 +47,8 @@ function ApplyPage() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [verifyState, setVerifyState] = useState<"idle" | "verifying" | "done">("idle");
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [applicationId, setApplicationId] = useState<string | null>(null);
 
   useEffect(() => {
     if (product) {
@@ -60,28 +57,13 @@ function ApplyPage() {
     }
   }, [product]);
 
-  // Handle payment return
   useEffect(() => {
-    if (search.ref && search.app && verifyState === "idle") {
-      setVerifyState("verifying");
-      verifyFn({ data: { reference: search.ref, applicationId: search.app } })
-        .then((res) => {
-          setVerifyState("done");
-          if (res.paymentStatus === "paid") {
-            toast.success("Payment received — your application is being reviewed.");
-            navigate({ to: "/dashboard" });
-          } else if (res.paymentStatus === "failed") {
-            toast.error("Payment failed. Please try again.");
-          } else {
-            toast.info("Payment pending confirmation.");
-          }
-        })
-        .catch((e) => {
-          setVerifyState("done");
-          toast.error(e.message ?? "Could not verify payment");
-        });
-    }
-  }, [search.ref, search.app, verifyFn, verifyState, navigate]);
+    if (countdown === null || countdown === 0) return;
+    const timer = window.setTimeout(() => {
+      setCountdown((remaining) => remaining === null ? null : Math.max(remaining - 1, 0));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [countdown]);
 
   if (!product) {
     return (
@@ -98,8 +80,6 @@ function ApplyPage() {
     );
   }
 
-  const applicationFee = product ? calculateApplicationFee(amount || product.minAmount, product.applicationFee) : 0;
-
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!product) return;
@@ -115,8 +95,7 @@ function ApplyPage() {
           loanType: product.slug,
           amount,
           tenureMonths: tenure,
-          applicationFee,
-          currency: config.korapayCurrency,
+          currency: config.currencyCode,
           purpose: purpose || undefined,
           employmentStatus,
           monthlyIncome: monthlyIncome ? Number(monthlyIncome) : undefined,
@@ -124,27 +103,46 @@ function ApplyPage() {
           bankName: bankName || undefined,
           accountNumber: accountNumber || undefined,
           fullName,
-          email: user!.email!,
           phone,
-          redirectUrl: `${window.location.origin}/apply/${product.slug}`,
         },
       });
-      // Redirect to Korapay checkout
-      window.location.href = res.checkoutUrl;
-    } catch (err: any) {
-      toast.error(err.message ?? "Could not start payment");
+      setApplicationId(res.applicationId);
+      setCountdown(APPLICATION_RECEIPT_SECONDS);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Could not submit your application");
+    } finally {
       setSubmitting(false);
     }
   }
 
-  if (verifyState === "verifying") {
+  if (countdown !== null && applicationId) {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 grid place-items-center">
-          <div className="text-center">
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-            <p className="mt-3 font-medium">Confirming your payment…</p>
+        <main className="flex-1 mx-auto w-full max-w-2xl px-4 py-16">
+          <div className="border-y py-10 text-center">
+            {countdown > 0 ? (
+              <>
+                <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+                <h1 className="mt-5 text-2xl font-bold">Application received</h1>
+                <p className="mt-2 text-muted-foreground">Preparing your submission confirmation</p>
+                <p className="mt-6 font-mono text-5xl font-semibold tabular-nums" aria-live="polite">{countdown}</p>
+                <p className="mt-2 text-sm text-muted-foreground">seconds</p>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
+                <h1 className="mt-5 text-2xl font-bold">Congratulations — your application was submitted</h1>
+                <p className="mt-3 text-muted-foreground">
+                  Your request for {formatMoney(amount, country)} is awaiting lender review. This confirmation is not a loan approval, and no funds have been credited.
+                </p>
+                <p className="mt-3 text-sm text-muted-foreground">No application fee is charged. Never pay an advance fee to unlock a loan.</p>
+                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                  <Button onClick={() => navigate({ to: "/status/$id", params: { id: applicationId } })}>Track application</Button>
+                  <Button variant="outline" onClick={() => navigate({ to: "/dashboard" })}>Your applications</Button>
+                </div>
+              </>
+            )}
           </div>
         </main>
         <Footer />
@@ -224,16 +222,16 @@ function ApplyPage() {
           <div className="rounded-lg bg-muted p-4 flex items-start gap-3">
             <ShieldCheck className="h-5 w-5 text-primary mt-0.5" />
             <div className="text-sm">
-              <p className="font-medium">Application fee: {formatMoney(applicationFee, country)}</p>
+              <p className="font-medium">No application fee</p>
               <p className="text-muted-foreground">
-                Calculated from your loan amount (1%, minimum {formatMoney(product.applicationFee, country)}). Charged securely via Korapay.
+                Applications are reviewed by the lender. Approval and disbursement are not guaranteed; never pay an advance fee to release loan funds.
               </p>
             </div>
           </div>
 
           <Button type="submit" size="lg" className="w-full" disabled={submitting}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Pay {formatMoney(applicationFee, country)} & submit
+            {submitting ? "Submitting…" : "Submit loan application"}
           </Button>
         </form>
       </main>

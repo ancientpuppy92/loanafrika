@@ -50,13 +50,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const isEnvError =
     msg.includes("Missing Supabase environment variable") ||
     msg.includes("SUPABASE_URL") ||
-    msg.includes("SUPABASE_PUBLISHABLE_KEY") ||
-    msg.includes("not configured");
+    msg.includes("SUPABASE_PUBLISHABLE_KEY");
 
   const detectedMissing: string[] = [];
   if (msg.includes("SUPABASE_URL")) detectedMissing.push("SUPABASE_URL", "VITE_SUPABASE_URL");
   if (msg.includes("SUPABASE_PUBLISHABLE_KEY")) detectedMissing.push("SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_PUBLISHABLE_KEY");
-  if (msg.includes("not configured")) detectedMissing.push("KORAPAY_SECRET_KEY", "FLUTTERWAVE_SECRET_KEY", "FLUTTERWAVE_WEBHOOK_HASH");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
@@ -105,17 +103,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Loanafrika" },
-      { name: "description", content: "AfriLoan Connect is a loan platform for Nigeria and Kenya, enabling users to access loans with application fees." },
+      { name: "description", content: "LendAfrica helps customers in Nigeria and Kenya submit loan applications with no application fee. All requests require lender review." },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Loanafrika" },
-      { property: "og:description", content: "AfriLoan Connect is a loan platform for Nigeria and Kenya, enabling users to access loans with application fees." },
+      { property: "og:description", content: "LendAfrica helps customers in Nigeria and Kenya submit loan applications with no application fee. All requests require lender review." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Loanafrika" },
-      { name: "twitter:description", content: "AfriLoan Connect is a loan platform for Nigeria and Kenya, enabling users to access loans with application fees." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/32ba9998-3b8f-4a0f-8c74-7be2de45a659/id-preview-81f7c053--665b4754-d09f-4223-803b-8c762eed3ced.lovable.app-1781050572968.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/32ba9998-3b8f-4a0f-8c74-7be2de45a659/id-preview-81f7c053--665b4754-d09f-4223-803b-8c762eed3ced.lovable.app-1781050572968.png" },
+      { name: "twitter:description", content: "LendAfrica helps customers in Nigeria and Kenya submit loan applications with no application fee. All requests require lender review." },
     ],
     links: [
       {
